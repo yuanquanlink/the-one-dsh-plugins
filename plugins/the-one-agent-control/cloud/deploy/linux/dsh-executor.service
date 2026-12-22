@@ -1,0 +1,56 @@
+[Unit]
+Description=The One DSH Executor Worker (Linux, read-only)
+Documentation=file:///opt/the-one-agent-control/cloud/deploy/linux/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dsh-exec
+Group=dsh-exec
+WorkingDirectory=/opt/the-one-agent-control
+EnvironmentFile=/etc/the-one-dsh/model.env
+Environment=DSH_HOME=/var/lib/the-one-dsh/home
+Environment=AC_CONTROL_URL=http://100.94.118.96:8788
+Environment=NO_COLOR=1
+# Register the Worker first with a one-time bootstrap token, then remove the token.
+# Do not put --bootstrap-token in this unit.
+ExecStart=/usr/bin/node /opt/the-one-agent-control/worker/worker.mjs \
+  --control ${AC_CONTROL_URL} \
+  --data /var/lib/the-one-dsh/worker \
+  --name dsh-cloud-worker \
+  --project /srv/dsh-projects/smoke-project \
+  --dsh-executor true \
+  --dsh-path /usr/local/bin/dsh \
+  --dsh-permission-mode read-only \
+  --poll-ms 500 \
+  --heartbeat-ms 1000 \
+  --timeout-ms 300000
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=300
+StartLimitBurst=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+ReadOnlyPaths=/srv/dsh-projects /usr/local/bin/dsh /opt/the-one-agent-control
+ReadWritePaths=/var/lib/the-one-dsh
+MemoryMax=3G
+CPUQuota=200%
+TasksMax=256
+LimitNOFILE=8192
+OOMScoreAdjust=200
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=200
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,64 @@
+{
+  "name": "the-one-agent-control",
+  "version": "1.4.0",
+  "private": true,
+  "description": "The One 路 Agent Control: QQ/OneBot remote commands, task manager, permissions and constrained local execution for DeepSeek Harness",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./core": "./lib/core.mjs",
+    "./worker-core": "./lib/worker-core.mjs",
+    "./worker": "./worker/worker.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "worker",
+    "cloud",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "ARCHITECTURE.md",
+    "PERMISSIONS.md",
+    "QQ_INTEGRATION.md",
+    "DEVICES.md",
+    "SECURITY_REVIEW.md",
+    "TEST_REPORT.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ],
+      "immediately": true
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-force-exit tests/core.test.mjs tests/worker-core.test.mjs tests/worker-runtime.test.mjs tests/host.test.mjs",
+    "test:bridge": "node --test --test-force-exit tests/cloud-bridge.test.mjs",
+    "test:bridge-service": "node --test --test-force-exit tests/cloud-bridge-service.test.mjs",
+    "test:scoped": "node --test --test-force-exit cloud/test/bridge-auth.test.mjs",
+    "test:adapter": "node --test --test-force-exit tests/qq-cloud-adapter.test.mjs",
+    "test:qq-cloud": "node --test --test-force-exit tests/qq-cloud-host-integration.test.mjs",
+    "test:windows-bridge": "node --test --test-force-exit tests/qq-cloud-auth.test.mjs",
+    "test:scoped-windows": "node --test --test-force-exit tests/qq-cloud-scoped-windows-integration.test.mjs",
+    "test:windows-auth": "node --test --test-force-exit tests/qq-cloud-auth.test.mjs",
+    "test:dsh-executor": "node --test --test-force-exit tests/dsh-executor.test.mjs",
+    "test:dsh-worker": "node --test --test-force-exit tests/dsh-worker-cloud-integration.test.mjs",
+    "test:qq-dsh": "node --test --test-force-exit tests/qq-cloud-dsh-closed-loop.test.mjs",
+    "test:migration": "node --test --test-force-exit cloud/test/bridge-migration.test.mjs",
+    "test:worker-state": "node --test --test-force-exit cloud/test/worker-state-consistency.test.mjs",
+    "test:cloud": "node --test --test-force-exit cloud/test/control-service.test.mjs",
+    "cloud": "node cloud/control-service.mjs"
+  }
+}

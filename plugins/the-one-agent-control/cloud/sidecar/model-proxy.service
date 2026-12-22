@@ -1,0 +1,38 @@
+[Unit]
+Description=The One DSH model proxy (holds upstream key; no public bind)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=model-proxy
+Group=model-proxy
+WorkingDirectory=/opt/dsh-sidecar
+EnvironmentFile=/etc/dsh-model-proxy/proxy.env
+ExecStart=/usr/bin/node /opt/dsh-sidecar/cloud/sidecar/model-proxy.mjs
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadOnlyPaths=/etc/dsh-model-proxy
+StateDirectory=dsh-model-proxy
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/dsh-model-proxy
+InaccessiblePaths=-/etc/the-one-agent-control -/var/lib/the-one-agent-control -/etc/dsh-sidecar -/var/lib/dsh-sidecar -/etc/qq-gateway -/var/lib/qq-gateway -/etc/dsh-exec -/var/lib/dsh-exec
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=64
+LimitNOFILE=4096
+OOMScoreAdjust=150
+
+[Install]
+WantedBy=multi-user.target

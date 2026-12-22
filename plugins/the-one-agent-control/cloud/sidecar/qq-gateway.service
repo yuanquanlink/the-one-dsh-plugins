@@ -1,0 +1,34 @@
+[Unit]
+Description=The One DSH cloud QQ Gateway (test only)
+After=network-online.target dsh-sidecar.service
+Wants=network-online.target
+Requires=dsh-sidecar.service
+
+[Service]
+Type=simple
+User=qq-gateway
+Group=qq-gateway
+WorkingDirectory=/opt/dsh-sidecar
+EnvironmentFile=/etc/qq-gateway/gateway.env
+ExecStart=/usr/bin/node /opt/dsh-sidecar/cloud/sidecar/qq-gateway.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/qq-gateway
+ReadOnlyPaths=/etc/dsh-sidecar/bridge.token
+MemoryMax=128M
+CPUQuota=25%
+TasksMax=64
+LimitNOFILE=4096
+OOMScoreAdjust=150
+
+[Install]
+WantedBy=multi-user.target

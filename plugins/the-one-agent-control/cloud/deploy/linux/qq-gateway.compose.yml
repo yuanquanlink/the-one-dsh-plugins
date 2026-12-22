@@ -1,0 +1,37 @@
+# QQ Gateway isolation template — DO NOT RUN until the QQ account login is authorized.
+# Replace <APPROVED_NAPCAT_IMAGE> with an approved, version-pinned image.
+# The gateway must never expose ports on 0.0.0.0 or the public interface.
+services:
+  qq-gateway:
+    image: <APPROVED_NAPCAT_IMAGE>
+    container_name: the-one-qq-gateway
+    restart: unless-stopped
+    # Create this unprivileged host user/group first:
+    #   useradd --system --no-create-home --shell /usr/sbin/nologin qq-gateway
+    user: "qq-gateway:qq-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /run:size=16m
+    volumes:
+      # Persistent QQ session/config; protect with 0700, owned by qq-gateway.
+      - ./data/napcat:/app/napcat
+    ports:
+      # OneBot HTTP/WS and NapCat WebUI only on loopback.
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3001:3001"
+      - "127.0.0.1:6099:6099"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 1536m
+    cpus: "1.0"
+    # No Docker socket, host root, SSH keys, or user home mounts.
+    # Do not use network_mode: host.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

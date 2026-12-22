@@ -1,0 +1,4 @@
+# The One · Model Hub bundle patch.
+- insert:
+    - id: model-hub
+      name: the-one-model-hub

@@ -1,0 +1,36 @@
+# Linux DSH Headless hardened profile overlay.
+# Use with: dsh --profile headless --patch /etc/the-one-dsh/dsh-hardened.patch.yml
+# No credentials plugin is enabled here. The independent Linux key is read from
+# DEEPSEEK_API_KEY in the launch environment/EnvironmentFile, not copied from
+# Windows and not stored in this profile.
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: tool-plugin-manager
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: tool-executor-ptc
+  disabled: true
+- id: web
+  disabled: true
+- id: subagent
+  disabled: true
+- id: tool-fs
+  config:
+    write: false
+    edit: false
+    applyPatch: false

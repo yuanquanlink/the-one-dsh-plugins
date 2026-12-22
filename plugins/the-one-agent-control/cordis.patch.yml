@@ -1,0 +1,4 @@
+# The One · Agent Control bundle patch.
+- insert:
+    - id: agent-control
+      name: the-one-agent-control

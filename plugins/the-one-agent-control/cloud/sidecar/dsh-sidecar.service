@@ -1,0 +1,32 @@
+[Unit]
+Description=The One DSH sidecar Cloud Control (test only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dsh-sidecar
+Group=dsh-sidecar
+WorkingDirectory=/opt/dsh-sidecar
+EnvironmentFile=/etc/dsh-sidecar/sidecar.env
+ExecStart=/usr/bin/node /opt/dsh-sidecar/cloud/control-service.mjs
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/dsh-sidecar
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=64
+LimitNOFILE=4096
+OOMScoreAdjust=100
+
+[Install]
+WantedBy=multi-user.target

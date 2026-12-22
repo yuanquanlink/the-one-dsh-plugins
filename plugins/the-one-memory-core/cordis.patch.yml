@@ -1,0 +1,4 @@
+# The One · Memory Core bundle patch.
+- insert:
+    - id: memory-core
+      name: the-one-memory-core
