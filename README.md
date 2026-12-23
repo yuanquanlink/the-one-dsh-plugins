@@ -270,7 +270,7 @@ the-one-dsh-plugins/
 | 默认分支 | `main`，公开提交目前只有 `f77f33d`（脱敏首次发布） |
 | Release / tag | 仅 `v1.4.0` |
 | CI | 本次升级前没有 `.github/workflows` |
-| 界面截图 | 本仓库没有 png/jpg/gif/webp |
+| 界面截图 | 插件运行界面截图已随开发历程整理在 `docs/history-assets/`（共 5 张） |
 | `extras/ascii-whale-overlay/` | 目录不存在；独立仓库 [yuanquanlink/ascii-whale-overlay](https://github.com/yuanquanlink/ascii-whale-overlay) 存在 |
 
 ### 本次 Linux 环境中的 Node 测试
@@ -303,7 +303,7 @@ Agent Control 默认 `npm test` 跳过的 2 项：非 Windows 上的 DSH desktop
 ### 明确未做的事
 
 - 没有在本次环境安装或启动 DeepSeek Harness。
-- 没有截取插件界面。
+- 历史界面截图见 `docs/history-assets/`；未额外运行实时云端界面抓取。
 - 没有把历史 TEST_REPORT 中的 51/51、真实 QQ 消息 ID 等数字重新跑一遍。
 
 ---
