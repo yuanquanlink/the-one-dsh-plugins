@@ -269,9 +269,9 @@ the-one-dsh-plugins/
 
 | 项 | 结果 |
 | --- | --- |
-| 默认分支 | `main`，公开提交目前只有 `f77f33d`（脱敏首次发布） |
+| 默认分支 | `main`：首次脱敏发布为 `f77f33d`，此后已合入 README 升级与开发历程文档（`#1`、`#2`）及 The One 系列互链 |
 | Release / tag | 仅 `v1.4.0` |
-| CI | 本次升级前没有 `.github/workflows` |
+| CI | 当前仓库没有 `.github/workflows`（干净 Linux 上仍有 2 个测试失败，暂未接入 CI） |
 | 界面截图 | 插件运行界面截图已随开发历程整理在 `docs/history-assets/`（共 5 张） |
 | `extras/ascii-whale-overlay/` | 目录不存在；独立仓库 [yuanquanlink/ascii-whale-overlay](https://github.com/yuanquanlink/ascii-whale-overlay) 存在 |
 
