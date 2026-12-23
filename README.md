@@ -22,6 +22,7 @@
   <a href="#principles">设计原则</a> ·
   <a href="#layout">目录导览</a> ·
   <a href="#docs">文档索引</a> ·
+  <a href="#history">开发历程</a> ·
   <a href="#verification">验证范围</a> ·
   <a href="CHANGELOG.md">更新日志</a>
 </p>
@@ -32,7 +33,7 @@
 
 > **Privacy & Security**: This public release excludes local credentials, runtime logs, databases, backups, and machine-specific paths (`<USER_HOME>` / `<OWNER_QQ>` / `<OWNER_EMAIL>`).
 
-本仓库**没有**插件界面截图。四个插件的 UI 需要安装进本机 DSH 后才能看到；这里不放生成图或示意图冒充实拍。
+开发历程中收录了当时在本机 DSH 里留下的历史截图，见 [开发历程](#history)。这些是 2026-11-08 至 11-09 的界面记录，不是当前版本的实时截图。四个插件的 UI 仍需安装进本机 DSH 后才能看到；这里不放生成图或示意图冒充实拍。
 
 ---
 
@@ -187,6 +188,12 @@ the-one-dsh-plugins/
 ├── CHANGELOG.md                      # 套件级变更汇总（来自各插件 CHANGELOG 与公开发布）
 ├── LICENSE                           # MIT
 ├── .gitignore
+├── docs/                             # 开发历程、设计、验证与历史截图
+│   ├── development-history.md
+│   ├── design/
+│   ├── verification/
+│   ├── parts/
+│   └── history-assets/
 └── plugins/
     ├── the-one-agent-control/        # 远程控制、Worker、云端控制面、安全与测试
     │   ├── lib/                      # host / client / 核心逻辑 / QQ 云适配
@@ -201,6 +208,19 @@ the-one-dsh-plugins/
 ```
 
 `ascii-whale-overlay` 不在本仓库目录树中，见 [yuanquanlink/ascii-whale-overlay](https://github.com/yuanquanlink/ascii-whale-overlay)。
+
+---
+
+<a id="history"></a>
+
+## 开发历程
+
+这套插件从 2026-11-07 晚上给 DSH 加鲸鱼氛围层开始。11-08 一天内完成 Network Guardian、Model Hub 和 Memory Core 三个基础插件，并在当晚做了四插件集成验收。11-09 起新增 Agent Control，从 QQ 控制面逐步演进到 Portable Worker、Linux Worker 和云端控制服务；11-18 至 11-27 继续做 QQ 云端桥接和云端候选。
+
+- [逐版本开发历程](docs/development-history.md)
+- 设计：[套件架构](docs/design/suite-architecture.md) · [Agent Control 权限与安全演进](docs/design/agent-control-security-evolution.md) · [云端架构与部署设计](docs/design/cloud-architecture.md)
+- 验证：[验证记录摘要](docs/verification/verification-summary.md)
+- 分篇：[Network Guardian](docs/parts/network-guardian.md) · [Model Hub](docs/parts/model-hub.md) · [Memory Core](docs/parts/memory-core.md) · [Agent Control](docs/parts/agent-control.md) · [Portable Worker 与 Worker Gateway](docs/parts/portable-worker-and-gateway.md)
 
 ---
 
