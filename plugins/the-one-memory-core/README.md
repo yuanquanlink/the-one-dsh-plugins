@@ -92,6 +92,30 @@ DSH 独立插件：分层长期记忆、项目知识库、经验复用、标准�
 ~/.dsh/skills/           标准 DSH SKILL.md 技能目录（仅批准后写入）
 ```
 
+## 配置项
+
+配置文件：`~/.dsh/the-one-memory-core/config.json`（界面「设置」区或 `GET/POST /the-one-memory-core/config` 读写，写入时按下列键归一化）。
+
+| 键 | 默认值 | 作用 |
+| --- | --- | --- |
+| `autoCapture` | `true` | 是否从带显式长期标记的用户消息自动提取候选记忆（只生成候选，不直接启用） |
+| `autoInject` | `true` | 是否把 `active` 记忆注入系统提示段落 `memory-core:reference` |
+| `maxInjectChars` | `1800` | 单次注入字符上限（允许范围 400–6000） |
+| `maxMemories` | `5000` | 保留的记忆条数上限（100–20000），超出时截断旧条目 |
+| `maxInjections` | `1000` | 注入日志保留条数（50–5000） |
+| `maxSummaries` | `100` | 非破坏性摘要保留条数（10–500） |
+| `projects` | 6 个内置项目 | 项目知识空间（`id/name/keywords/paths`），用于按标题、路径、关键词归属 |
+| `privacy.storeQuotes` | `true` | 记忆来源是否保存引用文本 |
+| `privacy.storeCwd` | `true` | 记忆来源是否保存工作目录 |
+| `requireApproval` | `true` | 持久化字段；当前代码的候选批准流程未按此键切换（候选技能始终需要显式测试并批准） |
+| `seeded` | `false` | 首次种子数据是否已写入，由插件自行维护 |
+
+## 读写文件与外部服务
+
+- 本地文件（`~/.dsh/the-one-memory-core/`）：读取/写入 `config.json` 与 `data.json`；创建/恢复/删除 `backups/data-*.json`（最多 10 份）；批准覆盖或回滚技能时在 `skill-versions/<技能名>/` 保存旧版副本。
+- `~/.dsh/skills/<技能名>/SKILL.md`：`GET /skills*` 时读取标准技能目录；仅在用户显式批准候选技能、回滚或切换停用时写入，不自动修改其它技能。
+- 外部服务：本插件不访问外部网络，也不调用模型服务；宿主只通过 DSH `webServer` 注册仅回环可访问的 API（非回环返回 403，请求体上限 512KB）。页面展示 Model Hub / Network Guardian 状态时，由浏览器同源请求 `/the-one-model-hub/state` 与 `/the-one-network-guardian/state`（loopback），不重复统计或修改它们的数据。
+
 ## HTTP API（仅 loopback）
 
 | 方法 | 路径 | 说明 |
@@ -144,6 +168,20 @@ DSH 独立插件：分层长期记忆、项目知识库、经验复用、标准�
 - 项目归属基于标题/路径/项目关键词，可能误判；可在记忆库手动编辑/归档，后续可加项目映射 UI。
 
 ## 安装 / 卸载
+
+### 通过 npm 安装（推荐，发布后可用）
+
+```sh
+dsh plugin --profile web add the-one-memory-core
+```
+
+把 `web` 换成你的 DSH profile 名。若该版本发布不足 24 小时，pnpm 的 release-age 机制会跳过它，此时写明版本：
+
+```sh
+dsh plugin --profile web add the-one-memory-core@1.0.0
+```
+
+### 本地目录 / plugin_manager
 
 ```text
 plugin_manager install_bundle  target: D:\dsh\plugins\the-one-memory-core

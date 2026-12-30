@@ -34,7 +34,19 @@ DeepSeek Harness 独立插件：六层网络 / 设备 / 服务健康诊断，带
 
 ## 安装
 
-### 通过 DSH 插件管理（推荐）
+### 通过 npm 安装（推荐，发布后可用）
+
+```sh
+dsh plugin --profile web add the-one-network-guardian
+```
+
+把 `web` 换成你的 DSH profile 名。若该版本发布不足 24 小时，pnpm 的 release-age 机制会跳过它，此时写明版本：
+
+```sh
+dsh plugin --profile web add the-one-network-guardian@1.0.0
+```
+
+### 通过 DSH 插件管理（本地目录）
 
 1. DSH → 设置 → 插件 → 添加插件 → 从本地安装
 2. 指向：`D:\dsh\plugins\the-one-network-guardian`
@@ -64,6 +76,35 @@ plugin_manager remove_bundle   target: the-one-network-guardian
 | `history.json` | 最近 20 次完整报告快照 |
 | `latest.json` | 最近一次完整报告（重启后仍显示） |
 | `health.log` | 失败/注意时追加日志（自动截断，已脱敏） |
+
+## 配置项
+
+配置文件：`~/.dsh/the-one-network-guardian/config.json`（界面「检查设置」或 `GET/POST /the-one-network-guardian/config` 读写）。
+
+| 键 | 默认值 | 作用 |
+| --- | --- | --- |
+| `autoCheck` | `true` | 是否启用应用内定时检测 |
+| `intervalMinutes` | `30` | 自动检测间隔（1–1440 分钟） |
+| `apiTargets` | `[{"label":"DeepSeek API","url":"https://api.deepseek.com"}]` | 自定义 API 服务健康探测目标（最多 10 个）；每项可带 `tokenEnv`（只保存环境变量名，不保存 Token） |
+| `dnsDomains` | `["api.deepseek.com","github.com"]` | L4 要测试解析的域名（最多 10 个） |
+| `meshPeer` | `""` | L5 要在 Tailscale 在线设备中检查的设备名（留空则只统计在线数量） |
+| `sshEnabled` | `true` | L6 是否读取 `~/.ssh/config` 的 Host 并做 TCP 端口探测 |
+
+## 读写文件与外部服务
+
+- 写入：`~/.dsh/the-one-network-guardian/` 下的 `config.json`、`history.json`（最多 20 次完整快照）、`latest.json`、`health.log`（失败/注意时追加，超过 1MB 截断）。不修改系统代理、DNS、防火墙、SSH 或账号配置。
+- 只读读取：
+  - `~/.dsh/profiles/desktop/package.json` 与 `~/.dsh/profiles/web/package.json`：检测 `ds-bot` / `@xmanrui/dsh-im` 是否安装并启用（QQ 适配器状态）。
+  - `~/.dsh/profiles/desktop/cordis.patch.yml`：解析 `llm-pi-ai` 提供商的 `api`/`baseURL`；模型凭据通过 DSH `credentials` 服务在检测时解析，仅用于 `/models` 请求，不写入配置/报告/日志。
+  - `~/.dsh/integrations/*/config.json`（名称含 `im`/`qq`/`bot` 的适配器目录）：提取 URL 端点并做 TCP 探测。
+  - `~/.ssh/config`：只读取 Host 别名、HostName、Port 做 TCP 探测，不读取私钥。
+  - 环境变量 `HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` / `NO_PROXY`（及大小写变体）；Windows 注册表通过 `reg query` 读取系统代理设置；可调用本机 `tailscale` 可执行文件执行 `tailscale status --json`。
+- 外部网络：
+  - L1 对 `https://api.deepseek.com`（主目标）和 `https://www.baidu.com`（对照目标）发 HTTP(S) 请求。
+  - L2/L3 对系统代理/环境变量代理地址做 TCP 端口探测。
+  - L4 做系统 DNS 查询；失败时使用 `223.5.5.5`、`1.1.1.1` 做公共 DNS 对照。
+  - L6 探测 DSH 后端 origin、已启用的 QQ 适配器端点、`~/.ssh/config` 中的 SSH 目标、`apiTargets` 自定义 API（可选 Bearer）；对 DSH 已注册的模型提供商请求 `GET <baseURL>/models` 做认证检查（最多 6 个），不发起计费对话/补全请求。
+  - 不扫描局域网，不开放监听端口；管理的 HTTP API 只通过 DSH `webServer` 注册且仅接受 loopback（非回环 403，请求体上限 128KB）。
 
 ## 状态含义
 

@@ -1,8 +1,13 @@
 {
   "name": "the-one-memory-core",
   "version": "1.0.0",
-  "private": true,
   "description": "The One · Memory Core: layered long-term memory, project knowledge, skills and controlled self-evolution for DeepSeek Harness",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuanquanlink/the-one-dsh-plugins.git",
+    "directory": "plugins/the-one-memory-core"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {

@@ -1,8 +1,13 @@
 {
   "name": "the-one-network-guardian",
   "version": "1.0.0",
-  "private": true,
   "description": "The One · Network Guardian: six-layer network / device / service health center for DeepSeek Harness",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuanquanlink/the-one-dsh-plugins.git",
+    "directory": "plugins/the-one-network-guardian"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {

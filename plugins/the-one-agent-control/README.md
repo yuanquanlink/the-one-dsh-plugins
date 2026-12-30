@@ -163,20 +163,51 @@ plugin_manager set_bundle      target: the-one-agent-control  enabled: true
 
 ## 配置
 
-`~/.dsh/the-one-agent-control/config.json`：
+配置文件：`~/.dsh/the-one-agent-control/config.json`（界面或 `GET/POST /the-one-agent-control/config` 读写；缺失时使用默认值）。
 
 | 字段 | 默认 | 说明 |
 | --- | --- | --- |
-| `qq.transport` | `onebot-ws` | `onebot-ws`（真实 NapCat WS）、`onebot`（HTTP 备用）或 `mock`（仅测试） |
-| `qq.baseUrl` | `ws://127.0.0.1:3001` | 现有 OneBot WebSocket 端点 |
-| `qq.accessTokenFile` | 既有 NapCat OneBot JSON | 只读 token 来源；不复制值 |
-| `qq.accessTokenEnv` | `AGENT_CONTROL_QQ_ACCESS_TOKEN` | 环境变量名，不存值 |
-| `qq.groupAllowlist` | `[]` | 显式允许的群 |
-| `security.allowedRoots` | `D:\dsh\agent-control-workspace` | 写入/列目录白名单 |
-| `security.taskTimeoutMs` | 30000 | 单任务超时 |
-| `security.maxConcurrent` | 1 | 当前 API 接受但本地 pump 仍串行；并发执行是后续扩展，不是 V1.2 行为 |
-| `security.autoMemoryCandidate` | false | 成功后是否生成候选记忆 |
-| `emergencyStop` | false | 持久化的紧急停止 |
+| `enabled` | `true` | 持久化开关字段；当前代码未用它整体禁用插件路由（各功能由下列分项控制） |
+| `emergencyStop` | `false` | 持久化的紧急停止；开启后取消/中断当前任务并阻止新任务执行 |
+| `qq.enabled` | `true` | 是否启用 QQ / OneBot 通道 |
+| `qq.transport` | `onebot-ws` | `onebot-ws`（WebSocket）、`onebot`（HTTP 备用）或 `mock`（仅测试） |
+| `qq.baseUrl` | `ws://127.0.0.1:3001` | OneBot 端点；`onebot` 模式未填或为 ws/wss 时回退为 `http://127.0.0.1:3001` |
+| `qq.accessTokenEnv` | `AGENT_CONTROL_QQ_ACCESS_TOKEN` | 读取 token 的环境变量名，不存值 |
+| `qq.accessTokenFile` | `""`（空） | 可选的既有 NapCat OneBot JSON 路径；需自行填写或改用环境变量。只读取 `token` / `network.websocketServers` / `network.websocketClients` 中的 token，不复制、不打印、不写回 |
+| `qq.selfId` | `""` | 机器人自身 QQ 号（可选字段） |
+| `qq.groupAllowlist` | `[]` | 显式允许的群号；群聊只处理受限查询，私人任务必须私聊 |
+| `pairing.ttlMs` | `600000`（10 分钟） | 一次性配对码有效期（60000–3600000） |
+| `qqCloud.enabled` | `false` | 是否启用可选的 QQ→云端控制服务桥接 |
+| `qqCloud.mode` | `mock` | `mock` 或 `remote`；`remote` 需要 `bridgeBaseUrl` 与 `bridgeTokenFile`，缺少时云端路径禁用 |
+| `qqCloud.smokeProject` / `targetWorkerId` / `agentId` / `taskType` | `""` / `""` / `codex` / `codex-review` | 云端桥接任务的目标项目、指定 Worker、Agent（`codex`/`claude`/`dsh`）与任务类型 |
+| `qqCloud.bridgeBaseUrl` / `bridgeTokenFile` / `caFile` / `bridgeInsecureHttpOrigin` | 空 | Bridge 地址、token 文件、可选 CA 文件与允许的本机 HTTP 来源（仅回环地址可用） |
+| `qqCloud.allowedUserIds` / `commandPrefix` / `pollMs` / `maxReplyChars` / `storeFile` | `[]` / `/cloud-review` / `5000` / `800` / `""` | 桥接允许的用户、命令前缀、轮询间隔、回复长度上限与关联存储文件（默认 `state` 目录下 `qq-cloud-associations.json`） |
+| `workerGateway.enabled` | `false` | 是否启用 Portable Worker Gateway 监听 |
+| `workerGateway.host` / `port` | `127.0.0.1` / `8787` | 监听地址与端口；非 loopback 地址必须同时提供 TLS 证书和私钥，否则拒绝启动 |
+| `workerGateway.tlsCert` / `tlsKey` | `""` | TLS 证书与私钥文件路径（可选） |
+| `security.allowedRoots` | `["D:\\dsh\\agent-control-workspace"]` | 受限文件写入/列目录白名单根目录（启动时创建） |
+| `security.allowedProjects` | `["D:\\dsh"]` | 允许 Worker 登记与任务使用的项目路径 |
+| `security.taskTimeoutMs` | `30000` | 单任务超时（1000–300000） |
+| `security.maxConcurrent` | `1` | 配置字段（1–4）；当前本地任务队列仍串行执行 |
+| `security.maxTasks` | `1000` | 持久任务条数上限（100–10000） |
+| `security.seenLimit` | `5000` | 去重消息 ID 缓存条数上限（500–50000） |
+| `security.maxReplyChars` | `2000` | 文本回复长度上限（200–4000） |
+| `security.maxWriteBytes` | `65536` | 单次受限文件写入字节上限（1024–1048576） |
+| `security.autoMemoryCandidate` | `false` | 持久化字段；当前代码未引用它生成 Memory Core 候选 |
+| `services.networkGuardian` / `modelHub` / `memoryCore` | `/the-one-network-guardian/state` / `/the-one-model-hub/state` / `/the-one-memory-core` | 同源 loopback 服务路径，用于只读查询另外三个插件 |
+| `device.name` / `type` / `capabilities` | `Windows 主机` / `windows-host` / 3 项能力 | 本机设备注册信息 |
+
+## 读写文件与外部服务
+
+- 本地数据（`~/.dsh/the-one-agent-control/` 或 `%USERPROFILE%\.dsh\the-one-agent-control\`）：读取/写入 `config.json` 与 `state.json`；创建/恢复/清理 `backups/`（最多 5 份）；启用 `qqCloud` 且未指定 `storeFile` 时读写 `qq-cloud-associations.json`。
+- 只读配置/凭据文件（仅在对应功能启用时）：`qq.accessTokenFile`（NapCat OneBot JSON）、`workerGateway.tlsCert`/`tlsKey`、`qqCloud.bridgeTokenFile`/`caFile`/`storeFile`。
+- 工作区文件：仅对 `security.allowedRoots` 内、相对路径且扩展名为 `.md/.txt/.json/.log/.csv` 的文件做受限写入（不覆盖，受 `maxWriteBytes` 限制）；不执行 shell、删除或系统设置修改。
+- 外部服务 / 网络：
+  - QQ / OneBot：`onebot-ws` 连接 `qq.baseUrl`（默认本机 `ws://127.0.0.1:3001`），`onebot` 通过 HTTP 调用同一端点，`mock` 不发网络请求；不自行登录 QQ、不扫描局域网。
+  - 三个配套插件：通过 DSH `webServer` 的同源 loopback 地址读取 `services.*` 指定的 API。
+  - 可选云端桥接：仅 `qqCloud.enabled=true` 时连接配置的 `bridgeBaseUrl`；默认关闭，不向其它外部地址发请求。
+  - 可选 Worker Gateway：仅 `workerGateway.enabled=true` 时监听 `workerGateway.host:port`（默认 `127.0.0.1:8787`，非 loopback 需 TLS）。
+  - 插件自身不监听其它端口；`/the-one-agent-control/*` API 仅接受 loopback 且校验 Host/Origin（非回环 403，body 上限 512KB）。`cloud/` 下的 headless 控制服务、sidecar 与部署脚本是独立组件，不会随插件自动启动。
 
 ## 本地任务
 
@@ -244,6 +275,20 @@ V1.0 支持：
 - 受限工作区：`D:\dsh\agent-control-workspace`
 
 ## 安装 / 卸载
+
+### 通过 npm 安装（推荐，发布后可用）
+
+```sh
+dsh plugin --profile web add the-one-agent-control
+```
+
+把 `web` 换成你的 DSH profile 名。若该版本发布不足 24 小时，pnpm 的 release-age 机制会跳过它，此时写明版本：
+
+```sh
+dsh plugin --profile web add the-one-agent-control@1.4.0
+```
+
+### 本地目录 / plugin_manager
 
 ```text
 plugin_manager install_bundle  target: D:\dsh\plugins\the-one-agent-control

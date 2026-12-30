@@ -1,8 +1,13 @@
 {
   "name": "the-one-model-hub",
   "version": "1.0.0",
-  "private": true,
   "description": "The One · Model Hub: model management, real token usage, CNY cost and project budgets for DeepSeek Harness",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuanquanlink/the-one-dsh-plugins.git",
+    "directory": "plugins/the-one-model-hub"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {

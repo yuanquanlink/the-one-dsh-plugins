@@ -37,6 +37,8 @@
 
 开发历程中收录了当时在本机 DSH 里留下的历史截图，见 [开发历程](#history)。这些是 2026-11-08 至 11-09 的界面记录，不是当前版本的实时截图。四个插件的 UI 仍需安装进本机 DSH 后才能看到；这里不放生成图或示意图冒充实拍。
 
+供 dsh-market 使用的插件截图副本位于 `plugins/<name>/screenshots/`，由各插件目录下的 `screenshots.json` 以相对路径声明；原图保留在 `docs/history-assets/`。
+
 ---
 
 <a id="plugins"></a>
@@ -64,7 +66,18 @@
 
 ## 安装与快速开始
 
-这些插件面向已安装的 **DeepSeek Harness**。本仓库是脱敏后的源码套件，**不是**可单独 `npm install` 启动的应用，也没有根目录 `package.json`。
+这些插件面向已安装的 **DeepSeek Harness**。本仓库是脱敏后的源码套件，**不是**可单独 `npm install` 启动的应用，也没有根目录 `package.json`；四个插件各自是独立的 npm 包。
+
+### 通过 npm 一键安装（发布后可用）
+
+```sh
+dsh plugin --profile web add the-one-agent-control
+dsh plugin --profile web add the-one-memory-core
+dsh plugin --profile web add the-one-model-hub
+dsh plugin --profile web add the-one-network-guardian
+```
+
+把 `web` 换成你的 DSH profile 名。若某个版本发布不足 24 小时，pnpm 的 release-age 机制会跳过它，此时在包名后写明版本（例如 `dsh plugin --profile web add the-one-memory-core@1.0.0`）。
 
 ### 环境要求
 
@@ -81,9 +94,9 @@ cd the-one-dsh-plugins
 
 也可从 [Release v1.4.0](https://github.com/yuanquanlink/the-one-dsh-plugins/releases/tag/v1.4.0) 下载源码包。
 
-### 安装到 DSH
+### 安装到 DSH（本地源码）
 
-各插件 README 记录的安装方式是 DSH 的本地插件安装 / `plugin_manager`。把路径换成你克隆后的插件目录，不要沿用作者机器上的 `D:\dsh\plugins\...`。
+各插件 README 也记录了 DSH 的本地插件安装 / `plugin_manager` 方式。把路径换成你克隆后的插件目录，不要沿用作者机器上的 `D:\dsh\plugins\...`。
 
 以 Network Guardian 为例（其余三个插件相同，只改目录名）：
 

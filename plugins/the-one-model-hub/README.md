@@ -70,6 +70,34 @@ DSH 独立插件：模型统一管理、真实 Token Usage 统计、人民币成
 - **估算费用**：用户配置费率后按真实 Usage 计算，界面标注「估算（按配置费率）」。
 - **未知费用**：无费率/缺缓存费率/缺 FX 时显示「未配置」，不会用 ¥0 冒充。
 
+## 配置项
+
+配置文件：`~/.dsh/the-one-model-hub/config.json`（界面设置区或 `GET/POST /the-one-model-hub/config` 读写）。
+
+| 键 | 默认值 | 作用 |
+| --- | --- | --- |
+| `recordingEnabled` | `true` | 是否从 `llm/stream` 采集真实 Usage；关闭后只保留历史数据 |
+| `currency` | `CNY` | 展示币种，固定为人民币；USD 费率通过 `fx.usdToCny` 换算 |
+| `fx.usdToCny` | `null` | 手动配置的 USD→CNY 汇率；未配置时 USD 费用显示未知 |
+| `fx.source` / `fx.updatedAt` | `manual` / `""` | 汇率来源与更新时间（手动填写，不自动抓取） |
+| `prices` | `[]` | 费率规则数组：`provider`/`model`（`*` 为通配）、`currency`（`CNY` 或 `USD`）、`billing`（`token` 或 `subscription`）、`inputPerM`/`outputPerM`/`cacheReadPerM`/`cacheWritePerM`（每百万 Token）、`monthlyFee`、`effectiveFrom`、`note` |
+| `budgets.dailyCNY` / `budgets.monthlyCNY` | `null` | 日/月预算（CNY）；仅用于 80% 与 100% 提醒，不拦截调用 |
+| `budgets.projects` | `{}` | 按项目 ID 设置的项目预算（CNY） |
+| `projects` | 内置项目 + `unassigned` | 项目列表（`id/name/keywords/paths`），用于归属推断与筛选 |
+| `sessionMaps` | `{}` | 会话到项目的归属映射（同时保存在 `session-maps.json`） |
+| `retentionDays` | `180` | 记录保留天数（1–3650），启动时过滤过期记录 |
+| `maxRecords` | `20000` | 记录条数上限（100–50000），超出时截断旧记录 |
+| `privacy.storeSessionTitle` | `true` | 是否在请求记录中保存会话标题 |
+| `privacy.storeCwd` | `true` | 是否在请求记录中保存工作目录 |
+| `subscriptions` | `[]` | 订阅制服务列表：`name`、`monthlyFeeCNY`、`note` |
+
+## 读写文件与外部服务
+
+- 本地数据（`~/.dsh/the-one-model-hub/`）：读取/追加/重写 `usage.jsonl`；读取/写入 `config.json`、`session-maps.json`、`models-cache.json`；创建备份 `backups/backup-*.json` 并在恢复时写回配置、映射与用量文件。
+- 只读参考文件：`~/.dsh/storages/workspace.json`（工作区归属）、`~/.dsh/profiles/desktop/cordis.patch.yml`（尽力读取 `llm-pi-ai` 提供商的 `api`/`baseURL` 用于模型目录展示）。
+- DSH 服务：通过 `llm/stream` waterfall 获取 provider 返回的真实 TokenUsage；通过 DSH `llm` 服务列出提供商与模型、读取会话/标题/工作区信息。不保存 API Key、聊天正文或请求内容。
+- 外部服务：本插件不直接发起对外 HTTP 请求，也不调用模型服务；宿主只在 DSH `webServer` 上注册仅回环可访问的 API（非回环返回 403，JSON body 上限 256KB）。页面读取 `/the-one-network-guardian/state` 展示网络状态（同源 loopback，不重复探测）。
+
 ## 快速开始
 
 1. 安装插件（见下），在 DSH 正常对话一次；Model Hub 开始记录。
@@ -79,6 +107,20 @@ DSH 独立插件：模型统一管理、真实 Token Usage 统计、人民币成
 5. 需要时设置预算、导出 CSV/JSON、备份数据。
 
 ## 安装
+
+### 通过 npm 安装（推荐，发布后可用）
+
+```sh
+dsh plugin --profile web add the-one-model-hub
+```
+
+把 `web` 换成你的 DSH profile 名。若该版本发布不足 24 小时，pnpm 的 release-age 机制会跳过它，此时写明版本：
+
+```sh
+dsh plugin --profile web add the-one-model-hub@1.0.0
+```
+
+### 本地目录 / plugin_manager
 
 ```text
 plugin_manager install_bundle  target: D:\dsh\plugins\the-one-model-hub

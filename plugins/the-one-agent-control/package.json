@@ -1,8 +1,13 @@
 {
   "name": "the-one-agent-control",
   "version": "1.4.0",
-  "private": true,
-  "description": "The One 路 Agent Control: QQ/OneBot remote commands, task manager, permissions and constrained local execution for DeepSeek Harness",
+  "description": "The One · Agent Control: QQ/OneBot remote commands, task manager, permissions and constrained local execution for DeepSeek Harness",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuanquanlink/the-one-dsh-plugins.git",
+    "directory": "plugins/the-one-agent-control"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -17,12 +22,12 @@
     "lib",
     "worker",
     "cloud",
+    "!cloud/test",
     "cordis.patch.yml",
     "README.md",
     "CHANGELOG.md",
     "ARCHITECTURE.md",
     "PERMISSIONS.md",
-    "QQ_INTEGRATION.md",
     "DEVICES.md",
     "SECURITY_REVIEW.md",
     "TEST_REPORT.md"
